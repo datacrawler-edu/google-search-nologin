@@ -51,6 +51,10 @@ Copy-Item proxy.txt.example proxy.txt
 # Edita proxy.txt con tus credenciales locales (esta ignorado en .gitignore)
 ```
 
+### Proxy residencial (opcional)
+
+Para extraer las 10 páginas de forma estable o en paralelo sin caer en `/sorry/`, el proyecto está probado con proxies residenciales *sticky* de **[DataImpulse](https://dataimpulse.com/?aff=bac5d002-33e1-491f-858a-6ca850abbbb0&utm_source=github-google-search-nologin)** *(enlace de afiliado)*. Copia `proxy.txt.example` a `proxy.txt` y añade tus credenciales locales; tienes todos los detalles y parámetros en [docs/PROXY_Y_ESTABILIDAD.md](docs/PROXY_Y_ESTABILIDAD.md).
+
 ## Uso
 
 ### Modo estable recomendado (`modo_estable.py`)
