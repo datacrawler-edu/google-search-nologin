@@ -1,0 +1,35 @@
+# Rust build artifacts
+/target/
+*.exe
+*.pdb
+
+# WebView2 persistent user profile & cookies
+/profile/
+/output/
+cookies.json
+cookie_header.txt
+
+# Secrets & local proxy configuration
+proxy.txt
+.env
+.env.*
+*.local
+
+# Demo logs & temporary benchmark dumps
+/demos/
+*.log
+/bench/*.json
+/bench/run_bench_*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Archives & OS clutter
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

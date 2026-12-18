@@ -1,0 +1,12 @@
+# Copia este archivo como `proxy.txt` y rellena tus credenciales locales.
+# NUNCA subas `proxy.txt` al repositorio.
+#
+# Formato DataImpulse (sticky / rotating se construye automaticamente):
+# usuario:contraseña@gw.dataimpulse.com:823
+#
+# Tambien admite proxies HTTP genericos:
+# http://usuario:contraseña@host:puerto
+# host:puerto:usuario:contraseña
+#
+# Ejemplo:
+# TU_USUARIO:TU_CONTRASENA@gw.dataimpulse.com:823
