@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Benchmark controlado: compara el cliente HTTP con `requests` frente a `curl_cffi`
-(impersonación TLS/HTTP2 de Chrome) para búsquedas de Google a través de proxy.
+Controlled benchmark: compares `requests` against `curl_cffi`
+(Chrome TLS/HTTP2 impersonation) for Google Search requests via proxy.
 
-Por cada ronda y página (1..10):
-  - Se elige una IP sticky de proxy (mismo sessid) para ambos clientes.
-  - Se pide la misma página con requests y con curl_cffi, alternando el orden.
-  - Se registra HTTP, tipo (ok/challenge_js/sorry/...), resultados, bytes y latencia.
-  - Si un cliente falla en el primer intento, se reintenta con IPs nuevas
-    (hasta --retries) para medir también el éxito eventual y su coste.
+For each round and page (1..10):
+  - Uses the same sticky proxy IP (sessid) and identical cookies for both clients.
+  - Alternates client order per page to avoid order bias.
+  - Records HTTP status, classification (ok/challenge_js/sorry/...), result count,
+    payload bytes, latency, and eventual success across retries.
 
-Uso:
+Usage:
     python bench_curl_cffi.py --rounds 2 --pages 10
     python bench_curl_cffi.py --rounds 1 --pages 4 --verbose
 """

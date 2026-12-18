@@ -1,25 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Demo interactiva de 10 páginas: muestra en la terminal cómo se obtienen
-las 10 páginas de Google Search sin inicio de sesión, una página detrás de otra,
-imprimiendo los resultados según llegan y guardando una transcripción (.log) y un JSON (.json).
+Interactive 10-page terminal demo: fetches Google Search pages 1..10 without
+logging in, prints organic results as they arrive, and saves a transcript
+(.log) and JSON output (.json).
 
-Uso:
+Usage:
     python demo_10_paginas.py "rust webview2"
-    python demo_10_paginas.py "inteligencia artificial" --delay 1.5
     python demo_10_paginas.py "docker compose" --pages 10 --resolve --snippets
     python demo_10_paginas.py "python asyncio" --no-proxy --delay 2
 
-Estrategia real que se muestra:
-    Página 1  -> GET /search?q=...&hl=es&gbv=1                       (HTML básico)
-    Páginas 2..10 -> GET /search?q=...&hl=es&udm=25&start=10..90     (página moderna)
-
-Usa automáticamente:
-    - proxy.txt de la raíz del proyecto (DataImpulse sticky; --no-proxy para directo)
-    - cookies de output/cookies.json o output/cookie_header.txt
-    - si no hay cookies válidas: arranca target/release/micronavegador.exe --headless
-      (se cierra al terminar)
+Pagination strategy:
+    Page 1       -> GET /search?q=...&hl=es&gbv=1                   (lightweight HTML)
+    Pages 2..10  -> GET /search?q=...&hl=es&udm=25&start=10..90     (modern page)
 """
 
 from __future__ import annotations

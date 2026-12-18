@@ -1,46 +1,32 @@
 #!/usr/bin/env python3
 """
-Búsqueda en Google por HTTP puro usando las cookies obtenidas por el
-Micronavegador (WebView2).
+Pure-HTTP Google Search client using cookies (including HttpOnly) obtained via
+the Rust + WebView2 micro-browser helper.
 
-Flujo:
-    1. Obtiene las cookies de https://www.google.com sin ventana visible:
-         - --cookie-file si se indica;
-         - API local http://127.0.0.1:8765/cookies si el micronavegador YA está abierto;
-         - output/cookies.json u output/cookie_header.txt guardados.
-       Si no hay cookies válidas (o Google bloquea las guardadas), arranca el
-       micronavegador en MODO HEADLESS (argumento --headless: WebView2 oculto,
-       sin ventana) solo para obtener/renovar cookies; se cierra al terminar.
-       Con --show-browser se mostraría la ventana; con --no-launch no se arranca.
-       Las cookies Set-Cookie que devuelva Google se fusionan y se guardan de
-       vuelta en el archivo usado (rotaciones de NID, __Secure-STRP, etc.).
-    2. Si hay micronavegador abierto y el perfil aún no tiene cookie DV, se le
-       pide una visita de búsqueda real para primar/renovar cookies (DV, NID, SOCS...).
-    3. Realiza la búsqueda con requests.get() por HTTP puro:
-         - Página 1 (hasta 10 resultados): versión HTML básica
-               https://www.google.com/search?q=...&hl=es&gbv=1
-         - Páginas 2-10 (o más de 10 resultados): página moderna con udm=25
-               https://www.google.com/search?q=...&hl=es&udm=25&start=30
-           Google pone el muro "Inicia sesión para continuar" a la búsqueda web
-           normal (sin udm / udm=14 / gbv=1) para start>20, pero con udm=25
-           sigue devolviendo los resultados orgánicos reales hasta la página 10.
-       Se usa la cabecera Cookie y un User-Agent de navegador real.
-    4. Parsea los resultados (título, URL, URL visible, snippet).
-    5. Resuelve los enlaces /url?q=CAES... o /goto?url=CAES... de Google
-       (incluido el interstitial "Verificando tu solicitud") para obtener la
-       URL final de cada resultado.
+Workflow:
+    1. Acquires cookies for https://www.google.com without showing a window:
+         - --cookie-file if provided;
+         - Local API http://127.0.0.1:8765/cookies if the helper is already running;
+         - Saved output/cookies.json or output/cookie_header.txt.
+       If no valid cookies exist (or Google blocks saved ones), launches
+       micronavegador.exe in HEADLESS mode (--headless: hidden WebView2) solely
+       to obtain/refresh cookies, then closes it. Incoming Set-Cookie headers
+       are merged back into the cookie file.
+    2. Performs pure-HTTP search requests:
+         - Page 1 (up to 10 results): lightweight HTML mode (gbv=1)
+         - Pages 2-10 (>10 results): modern page with udm=25&start=10..90
+           (bypasses the login wall enforced on standard search for start>20).
+    3. Parses organic results (title, URL, display URL, snippet).
+    4. Resolves opaque /url?q=CAES... and /goto?url=CAES... redirects in
+       parallel directly without proxy.
 
-Requisitos:
-    pip install requests beautifulsoup4 lxml
+Requirements:
+    pip install -r requirements.txt
 
-Ejemplos:
+Examples:
     python google_http_search.py "rust webview2"
-    python google_http_search.py "inteligencia artificial" --json
-    python google_http_search.py "openai api" --no-resolve
-    python google_http_search.py "python asyncio" --cookie-file output/cookie_header.txt --no-launch
-    # Páginas reales 4-10 de Google sin iniciar sesión (udm=25):
     python google_http_search.py "rust webview2" --page 4 --cookie-file output/cookie_header.txt --no-launch --no-resolve
-    python google_http_search.py "rust webview2" --limit 100 --cookie-file output/cookie_header.txt --no-launch --no-resolve
+    python google_http_search.py "rust webview2" --limit 100 --no-resolve --json -o output/search.json
 """
 
 from __future__ import annotations

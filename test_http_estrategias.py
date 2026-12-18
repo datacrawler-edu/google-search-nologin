@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Experimento local: compara estrategias de IP con cookies frescas ya obtenidas
-(no lanza navegador), para ver cuál es más estable con el proxy.
+Proxy IP strategy comparison using pre-obtained fresh cookies (no browser launch):
 
-Estrategias:
-  same_ip    : encuentra una IP sticky limpia con la página 1 y usa ESA MISMA
-               IP para las 10 páginas.
-  separate_ip: cada página usa una IP sticky nueva; si falla, prueba otra IP
-               (hasta --ip-tries).
-  rotating   : cada página sale por el gateway rotating (IP por conexión);
-               si falla, reintenta (hasta --ip-tries).
+  same_ip    : finds a clean sticky IP on page 1 and reuses that SAME IP for all 10 pages.
+  separate_ip: uses a distinct sticky IP per page, retrying with new IPs up to --ip-tries.
+  rotating   : routes every request through the rotating gateway (new IP per connection).
 
-Uso:
+Usage:
     python test_http_estrategias.py --header-file output/cookie_header.txt --client curl --trials 1 --strategies same_ip separate_ip rotating
 """
 

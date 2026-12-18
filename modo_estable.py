@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Modo estable con proxy: obtiene las 10 páginas de Google usando la estrategia
-que dio mejor resultado en las pruebas:
+Stable proxy mode: fetches up to 10 Google Search pages using the most
+reliable strategy observed in benchmarks:
 
-  1. Una MISMA IP sticky (un solo sessid de DataImpulse) para toda la sesión:
-     el micronavegador obtiene/renueva las cookies por esa IP y las 10 páginas
-     HTTP salen también por esa misma IP.
-  2. El micronavegador se lanza con un PERFIL NUEVO (copia temporal del .exe)
-     para no arrastrar cookies/perfil flagrados; solo se usa para las cookies.
-  3. Las páginas se piden por HTTP puro con curl_cffi (impersonate=chrome),
-     secuencialmente y con una pequeña pausa.
-  4. Si el navegador cae en /sorry, se prueba otra IP sticky (otro sessid).
-     Si una página falla (reto, login o bloqueo), se rota la sesión completa:
-     nueva IP sticky + nuevo perfil de navegador + cookies nuevas.
+  1. Single sticky IP (one DataImpulse sessid) for the entire session:
+     the micro-browser primes cookies through that IP and all 10 HTTP pages
+     are requested through the exact same IP.
+  2. Fresh temporary WebView2 profile (temporary copy of micronavegador.exe)
+     to avoid reusing flagged persistent profiles.
+  3. Pure-HTTP sequential requests with curl_cffi (impersonate="chrome") and
+     a short delay between pages.
+  4. Full session rotation on failure: if any page hits a challenge, login
+     wall, or block, rotates to a new sticky IP + fresh profile + new cookies.
 
-Uso:
+Usage:
     python modo_estable.py "rust webview2"
     python modo_estable.py "docker compose" --delay 0.5 --browser-tries 10
 """

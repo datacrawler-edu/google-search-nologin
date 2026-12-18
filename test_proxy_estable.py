@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Benchmark de estrategias de sesión con proxy para obtener las 10 páginas de
-Google Search de forma estable, comparando:
+End-to-end session strategy benchmark comparing how to reliably fetch 10 Google
+Search pages through a residential proxy:
 
-  - same_ip:      el micronavegador obtiene/renueva cookies por una IP sticky
-                  y las 10 páginas HTTP salen por ESA MISMA IP sticky.
-  - separate_ip:  el navegador usa una IP sticky y cada página HTTP usa otra IP
-                  sticky distinta (comportamiento actual del cliente).
-  - rotating:     el navegador usa una IP sticky y las páginas salen por el
-                  modo rotating del proxy (IP distinta por conexión).
+  - same_ip:      the micro-browser primes cookies via one sticky IP and all 10
+                  HTTP pages use that SAME sticky IP.
+  - separate_ip:  the browser uses one sticky IP while each HTTP page uses a
+                  different sticky IP.
+  - rotating:     the browser uses one sticky IP while HTTP pages use rotating mode.
 
-Clientes HTTP soportados: curl (curl_cffi impersonate=chrome) y requests.
-Si el navegador cae en /sorry con una IP, se prueba otra IP sticky nueva
-(hasta --browser-tries) para encontrar una sesión limpia.
+Supported HTTP clients: curl (curl_cffi impersonate="chrome") and requests.
 
-Uso:
+Usage:
     python test_proxy_estable.py --strategy same_ip --client curl --trials 2
     python test_proxy_estable.py --strategy separate_ip --client requests --trials 2
 """

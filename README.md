@@ -1,129 +1,129 @@
-# Micronavegador para Google Search (`udm=25`)
+# Google Search No-Login (`udm=25`) + Rust WebView2 Helper
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-WebView2-orange?logo=rust&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Micro-navegador nativo en **Windows (Rust + Win32 + WebView2)** combinado con un cliente **HTTP puro en Python (`curl_cffi` / `requests`)** para recuperar hasta **10 páginas reales de Google Search (~93–100 resultados)** sin iniciar sesión.
+A lightweight native **Windows micro-browser (Rust + Win32 + WebView2)** paired with a **pure-HTTP Python client (`curl_cffi` / `requests`)** to retrieve up to **10 real Google Search pages (~93–100 organic results)** without logging in.
 
-Desde el **16 de diciembre de 2026**, Google impuso el muro *«Inicia sesión para continuar»* a partir de `start=20/30` en la búsqueda web clásica (sin `udm`, `udm=14` o `gbv=1`). Este proyecto documenta e implementa la solución híbrida basada en **`udm=25`** + cookies `HttpOnly` primadas en WebView2.
+Since **December 16, 2026**, Google enforces a *"Sign in to continue"* wall starting at `start=20/30` on standard web search (no `udm`, `udm=14`, or `gbv=1`). This repository documents and implements a hybrid workaround using **`udm=25`** plus primed `HttpOnly` cookies extracted via WebView2.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["Micronavegador Rust + WebView2\n(perfil temporal nuevo, --headless)"] -->|"Cookies HttpOnly primadas\n(SOCS, NID, DV)"| B["Python + curl_cffi\n(impersonate='chrome')"]
-    P["Proxy residencial\n(1 IP sticky por sesión)"] -.-> A
-    P -.->|"Pág. 1: gbv=1\nPágs. 2-10: udm=25"| B
-    B -->|"HTML orgánico"| C["Parser dual\n(_parse_gbv / _parse_modern)"]
-    C -->|"Enlaces /goto?url=CAES..."| D["Resolución directa\n(sin proxy, en paralelo)"]
+    A["Rust + Win32 + WebView2 Helper\n(fresh temp profile, --headless)"] -->|"Primed HttpOnly cookies\n(SOCS, NID, DV)"| B["Python + curl_cffi\n(impersonate='chrome')"]
+    P["Residential Proxy\n(1 sticky IP per session)"] -.-> A
+    P -.->|"Page 1: gbv=1\nPages 2-10: udm=25"| B
+    B -->|"Organic HTML"| C["Dual Parser\n(_parse_gbv / _parse_modern)"]
+    C -->|"Opaque /goto?url=CAES... links"| D["Direct Resolution\n(no proxy, parallel)"]
 ```
 
-## Métricas del micronavegador
+## Micro-browser Metrics
 
-- **Ejecutable (`release`):** `319.0 KB` (`326,656` bytes).
-- **RAM del proceso host en reposo:** `~2.6 MB` *working set* (`~2.9 MB` privada) tras `SetProcessWorkingSetSize`.
-- **WebView2 asociado (`--headless`):** 6 procesos (sin proceso GPU), `~110–123 MB` privados totales.
-- **Optimizaciones activas:** perfil `release` agresivo (`opt-level = "z"`, LTO, `codegen-units = 1`, `panic = "abort"`, `strip = true`), `--renderer-process-limit=1`, `--js-flags=--max-old-space-size=64`, `--disable-gpu`, bloqueo de imágenes/vídeos/fuentes vía `WebResourceRequested` (modo *Ahorro RAM*).
+- **Release binary size:** `319.0 KB` (`326,656` bytes).
+- **Host process idle RAM:** `~2.6 MB` working set (`~2.9 MB` private) after `SetProcessWorkingSetSize`.
+- **Associated WebView2 (`--headless`):** 6 processes (no GPU process), `~110–123 MB` total private memory.
+- **Active optimizations:** size-optimized release profile (`opt-level = "z"`, LTO, `codegen-units = 1`, `panic = "abort"`, `strip = true`), `--renderer-process-limit=1`, `--js-flags=--max-old-space-size=64`, `--disable-gpu`, and image/video/font blocking via `WebResourceRequested` (*RAM Saver* mode).
 
-## Requisitos
+## Requirements
 
-- **Windows 10/11** con runtime de **Microsoft Edge WebView2**.
-- **Rust** (`cargo`) para compilar el ejecutable.
+- **Windows 10/11** with the **Microsoft Edge WebView2** runtime.
+- **Rust** (`cargo`) to compile the binary.
 - **Python 3.10+**.
 
-## Inicio rápido
+## Quick Start
 
 ```powershell
-# 0. Clonar el repositorio
+# 0. Clone the repository
 git clone https://github.com/datacrawler-edu/google-search-nologin.git
 cd google-search-nologin
 
-# 1. Compilar el micronavegador (genera target\release\micronavegador.exe)
+# 1. Build the micro-browser (outputs target\release\micronavegador.exe)
 cargo build --release
 
-# 2. Instalar dependencias de Python
+# 2. Install Python dependencies
 pip install -r requirements.txt
 
-# 3. (Opcional) Configurar proxy residencial
+# 3. (Optional) Configure a residential proxy
 Copy-Item proxy.txt.example proxy.txt
-# Edita proxy.txt con tus credenciales locales (esta ignorado en .gitignore)
+# Edit proxy.txt with your local credentials (excluded by .gitignore)
 ```
 
-### Proxy residencial (opcional)
+### Residential Proxy (Optional)
 
-Para extraer las 10 páginas de forma estable o en paralelo sin caer en `/sorry/`, el proyecto está probado con proxies residenciales *sticky* de **[DataImpulse](https://dataimpulse.com/?aff=bac5d002-33e1-491f-858a-6ca850abbbb0&utm_source=github-google-search-nologin)** *(enlace de afiliado)*. Copia `proxy.txt.example` a `proxy.txt` y añade tus credenciales locales; tienes todos los detalles y parámetros en [docs/PROXY_Y_ESTABILIDAD.md](docs/PROXY_Y_ESTABILIDAD.md).
+To reliably extract all 10 pages without triggering `/sorry/`, this project is tested with sticky residential proxies from **[DataImpulse](https://dataimpulse.com/?aff=bac5d002-33e1-491f-858a-6ca850abbbb0&utm_source=github-google-search-nologin)** *(affiliate link)*. Copy `proxy.txt.example` to `proxy.txt` and add your local credentials. See [docs/PROXY_AND_STABILITY.md](docs/PROXY_AND_STABILITY.md) for full details and parameters.
 
-## Uso
+## Usage
 
-### Modo estable recomendado (`modo_estable.py`)
+### Recommended Stable Mode (`modo_estable.py`)
 
-Aplica la estrategia que mejor resultado dio en las pruebas: **1 sesión = 1 IP sticky + perfil WebView2 temporal nuevo + cookies primadas con una búsqueda real + `curl_cffi` (`impersonate="chrome"`)** en secuencia.
+Implements the most reliable strategy observed in testing: **1 session = 1 sticky IP + fresh temporary WebView2 profile + cookies primed with a real search + sequential `curl_cffi` (`impersonate="chrome"`)**.
 
 ```powershell
 python modo_estable.py "rust webview2"
 python modo_estable.py "docker compose" --browser-tries 10 --session-tries 3 --delay 0.4 --save-cookies
 ```
 
-### Cliente principal (`google_http_search.py`)
+### Main HTTP Client (`google_http_search.py`)
 
 ```powershell
-# Búsqueda completa (página 1)
+# Full search (page 1)
 python google_http_search.py "rust webview2"
 
-# Página 4 real (puestos 31-40) usando cookies guardadas
+# Real page 4 (ranks 31-40) using saved cookies
 python google_http_search.py "rust webview2" --page 4 --cookie-file output\cookie_header.txt --no-launch --no-resolve
 
-# Hasta 100 resultados reales (páginas 1-10)
+# Up to ~100 real results (pages 1-10)
 python google_http_search.py "rust webview2" --limit 100 --no-resolve --json -o output\search.json
 
-# Sin proxy
+# Direct connection (no proxy)
 python google_http_search.py "rust webview2" --no-proxy
 ```
 
-### Demo y benchmarks incluidos
+### Included Demo & Benchmarks
 
-- `demo_10_paginas.py` — Demostración visual página a página (puestos 1–100).
-- `bench_curl_cffi.py` — Comparativa controlada `requests` vs `curl_cffi` sobre la misma IP sticky y cookies idénticas.
-- `test_http_estrategias.py` y `test_proxy_estable.py` — Pruebas de estrategias `same_ip`, `separate_ip` y `rotating`.
+- `demo_10_paginas.py` — Interactive page-by-page terminal demo (ranks 1–100).
+- `bench_curl_cffi.py` — Controlled benchmark comparing `requests` vs `curl_cffi` over the same sticky IP and identical cookies.
+- `test_http_estrategias.py` & `test_proxy_estable.py` — Proxy strategy experiments (`same_ip`, `separate_ip`, `rotating`).
 
-## Resultados de referencia
+## Benchmark Summary
 
-| Métrica (`requests` vs `curl_cffi`, 20 pares) | `requests` | `curl_cffi` (`chrome`) |
+| Metric (`requests` vs `curl_cffi`, 20 pairs) | `requests` | `curl_cffi` (`chrome`) |
 | :--- | :---: | :---: |
-| Éxito al primer intento | 16/20 (80,0 %) | **17/20 (85,0 %)** |
-| Latencia media (OK) | 1,522 s | **0,923 s** (−39 %) |
-| Latencia mediana (OK) | 1,440 s | **0,866 s** (−40 %) |
-| Más rápido en | — | **20/20 pares** (mediana 1,72×) |
+| First-attempt success rate | 16/20 (80.0%) | **17/20 (85.0%)** |
+| Mean latency (OK pages) | 1.522 s | **0.923 s** (−39%) |
+| Median latency (OK pages) | 1.440 s | **0.866 s** (−40%) |
+| Faster in | — | **20/20 pairs** (median 1.72×) |
 
-Más detalle en [bench/RESULTADOS.md](bench/RESULTADOS.md) y [bench/ESTRATEGIAS_PROXY.md](bench/ESTRATEGIAS_PROXY.md).
+Full numbers in [bench/RESULTS.md](bench/RESULTS.md) and [bench/PROXY_STRATEGIES.md](bench/PROXY_STRATEGIES.md).
 
-## API HTTP local del micronavegador (`127.0.0.1:8765`)
+## Local HTTP API (`127.0.0.1:8765`)
 
-| Endpoint | Descripción |
+| Endpoint | Description |
 | :--- | :--- |
-| `GET /status` | Estado del micronavegador, URL actual y modo *Ahorro RAM*. |
-| `GET /cookies` | Todas las cookies de Google (incluidas `HttpOnly`: `NID`, `AEC`, `SG_SS`, `__Secure-ENID`) y `cookie_header`. |
-| `GET /html` | HTML renderizado actual. |
-| `GET /results` | JSON con `url`, `title`, `requires_user_action`, `results` y `html`. |
-| `GET /search?q=...` | Navega a Google Search en WebView2 y devuelve resultados y HTML. |
+| `GET /status` | Micro-browser status, current URL, and *RAM Saver* flag. |
+| `GET /cookies` | All Google cookies (including `HttpOnly`: `NID`, `AEC`, `SG_SS`, `__Secure-ENID`) plus a ready-to-use `cookie_header`. |
+| `GET /html` | Current rendered HTML. |
+| `GET /results` | JSON with `url`, `title`, `requires_user_action`, `results`, and `html`. |
+| `GET /search?q=...` | Navigates to Google Search in WebView2 and returns parsed results and HTML. |
 
-El ejecutable acepta `--headless` (`--hidden` / `--silent`) para ejecutarse sin ventana visible ni entrada en la barra de tareas.
+Pass `--headless` (`--hidden` / `--silent`) to run with no visible window or taskbar icon.
 
-## Documentación completa
+## Documentation
 
-- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) — Micronavegador Rust + Win32 + WebView2, optimizaciones de RAM/tamaño y modo `--headless`.
-- [docs/COOKIES_Y_HTTP.md](docs/COOKIES_Y_HTTP.md) — Bypass `udm=25`, cookies `HttpOnly`, petición HTTP exacta, parseo dual y resolución rápida de `/goto`.
-- [docs/PROXY_Y_ESTABILIDAD.md](docs/PROXY_Y_ESTABILIDAD.md) — Configuración de `proxy.txt`, estrategia `same_ip` (`modo_estable.py`) y opciones de CLI.
-- [docs/API_LOCAL.md](docs/API_LOCAL.md) — Referencia de la API local `127.0.0.1:8765` con ejemplos en PowerShell y Python.
-- [bench/RESULTADOS.md](bench/RESULTADOS.md) — Benchmark completo `requests` vs `curl_cffi`.
-- [bench/ESTRATEGIAS_PROXY.md](bench/ESTRATEGIAS_PROXY.md) — Hallazgos de las estrategias de proxy.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Rust + Win32 + WebView2 design, RAM/size optimizations, and `--headless` mode.
+- [docs/COOKIES_AND_HTTP.md](docs/COOKIES_AND_HTTP.md) — `udm=25` workaround, `HttpOnly` cookies, exact HTTP request, dual parser, and fast `/goto` link resolution.
+- [docs/PROXY_AND_STABILITY.md](docs/PROXY_AND_STABILITY.md) — `proxy.txt` setup, `same_ip` strategy (`modo_estable.py`), and CLI options.
+- [docs/LOCAL_API.md](docs/LOCAL_API.md) — Local `127.0.0.1:8765` API reference with PowerShell and Python examples.
+- [bench/RESULTS.md](bench/RESULTS.md) — Full `requests` vs `curl_cffi` benchmark.
+- [bench/PROXY_STRATEGIES.md](bench/PROXY_STRATEGIES.md) — Proxy strategy findings.
 
-## Aviso y uso responsable
+## Disclaimer & Responsible Use
 
-Este repositorio se publica con fines educativos y de investigación técnica. `udm=25` es un parámetro interno no documentado de Google y puede cambiar o dejar de funcionar en cualquier momento. Respeta siempre los términos de servicio de los sitios que consultes y no compartas ni subas cookies reales ni credenciales de proxy (`proxy.txt`).
+This project is published for educational and technical research purposes. `udm=25` is an undocumented internal Google parameter and may change or stop working at any time. Always respect the terms of service of any website you query, and never commit real cookies or proxy credentials (`proxy.txt`).
 
-## Licencia
+## License
 
-Distribuido bajo licencia [MIT](LICENSE).
+Released under the [MIT License](LICENSE).
