@@ -13,7 +13,7 @@ Estrategias:
                si falla, reintenta (hasta --ip-tries).
 
 Uso:
-    python test_http_estrategias.py --header-file output/_diag_fresh_header2.txt --client curl --trials 1 --strategies same_ip separate_ip rotating
+    python test_http_estrategias.py --header-file output/cookie_header.txt --client curl --trials 1 --strategies same_ip separate_ip rotating
 """
 
 from __future__ import annotations

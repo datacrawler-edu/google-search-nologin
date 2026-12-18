@@ -15,9 +15,9 @@ que dio mejor resultado en las pruebas:
      Si una página falla (reto, login o bloqueo), se rota la sesión completa:
      nueva IP sticky + nuevo perfil de navegador + cookies nuevas.
 
-Uso (desde la raíz del paquete):
-    python cliente\\modo_estable.py "rust webview2"
-    python cliente\\modo_estable.py "docker compose" --delay 0.5 --browser-tries 10
+Uso:
+    python modo_estable.py "rust webview2"
+    python modo_estable.py "docker compose" --delay 0.5 --browser-tries 10
 """
 
 from __future__ import annotations

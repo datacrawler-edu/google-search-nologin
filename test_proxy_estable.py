@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Experimento local (para el vendedor, NO va en el paquete):
-prueba estrategias de sesión con el proxy para conseguir las 10 páginas de
-forma estable, comparando:
+Benchmark de estrategias de sesión con proxy para obtener las 10 páginas de
+Google Search de forma estable, comparando:
 
   - same_ip:      el micronavegador obtiene/renueva cookies por una IP sticky
                   y las 10 páginas HTTP salen por ESA MISMA IP sticky.

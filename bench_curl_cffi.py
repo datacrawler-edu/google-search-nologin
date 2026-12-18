@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Benchmark local (para el vendedor, NO va en el paquete):
-compara el cliente HTTP actual con `requests` frente a `curl_cffi`
-(impersonación TLS/HTTP de Chrome) para las búsquedas de Google por proxy.
+Benchmark controlado: compara el cliente HTTP con `requests` frente a `curl_cffi`
+(impersonación TLS/HTTP2 de Chrome) para búsquedas de Google a través de proxy.
 
 Por cada ronda y página (1..10):
   - Se elige una IP sticky de proxy (mismo sessid) para ambos clientes.

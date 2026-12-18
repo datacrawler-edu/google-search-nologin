@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-DEMO LOCAL (para el vendedor, NO forma parte del paquete que se vende):
-muestra en la terminal cómo se obtienen las 10 páginas de Google Search
-sin inicio de sesión, una página detrás de otra, imprimiendo los resultados
-según llegan y guardando una transcripción (.log) y un JSON (.json).
+Demo interactiva de 10 páginas: muestra en la terminal cómo se obtienen
+las 10 páginas de Google Search sin inicio de sesión, una página detrás de otra,
+imprimiendo los resultados según llegan y guardando una transcripción (.log) y un JSON (.json).
 
 Uso:
     python demo_10_paginas.py "rust webview2"
