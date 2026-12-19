@@ -5,6 +5,12 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+<p align="center">
+  <a href="https://dataimpulse.com/?aff=bac5d002-33e1-491f-858a-6ca850abbbb0&utm_source=github&utm_medium=banner&utm_campaign=google-search-nologin">
+    <img src="assets/dataimpulse-banner.png" alt="DataImpulse — Web scraping with Fast Residential Proxies ($1 per 1 GB)" width="520" />
+  </a>
+</p>
+
 A lightweight native **Windows micro-browser (Rust + Win32 + WebView2)** paired with a **pure-HTTP Python client (`curl_cffi` / `requests`)** to retrieve up to **10 real Google Search pages (~93–100 organic results)** without logging in.
 
 Since **December 16, 2026**, Google enforces a *"Sign in to continue"* wall starting at `start=20/30` on standard web search (no `udm`, `udm=14`, or `gbv=1`). This repository documents and implements a hybrid workaround using **`udm=25`** plus primed `HttpOnly` cookies extracted via WebView2.
